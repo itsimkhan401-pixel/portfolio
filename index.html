@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Muhammad Imran Khan · Computational Mathematician</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Google Scholar Icon -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+    <!-- MathJax for elegant equations -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: #0a0f1e;
+            color: #eef4ff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* PINN‑themed animated background */
+        #pinn-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: radial-gradient(circle at 30% 30%, #0b1f33, #030614);
+            opacity: 0.98;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        .content {
+            position: relative;
+            z-index: 10;
+            background: transparent;
+        }
+
+        /* fixed header */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.9rem 5%;
+            background: rgba(3, 10, 22, 0.9);
+            backdrop-filter: blur(16px) saturate(200%);
+            border-bottom: 1px solid #2d4b7c;
+            z-index: 1000;
+            box-shadow: 0 10px 25px rgba(0,10,30,0.7);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #b2dcff, #52d0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links a {
+            color: #d3e4ff;
+            text-decoration: none;
+            margin-left: 2.5rem;
+            font-weight: 600;
+            transition: 0.2s;
+            font-size: 1.05rem;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+        }
+
+        .nav-links a:hover {
+            color: #6ef0ff;
+            border-bottom-color: #00e0ff;
+        }
+
+        /* hero offset */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7rem 8% 4rem;
+        }
+
+        .hero-content {
+            max-width: 58%;
+        }
+
+        .hero-image {
+            max-width: 35%;
+            text-align: right;
+        }
+
+        .hero-image img {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #00dcff;
+            box-shadow: 0 0 40px #00bfff, 0 0 20px #3a86ff;
+        }
+
+        .hero-name {
+            font-size: 5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #ffffff, #7ad0ff, #4895ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-tagline {
+            font-size: 1.8rem;
+            color: #c6deff;
+            margin: 1rem 0 0.5rem;
+            text-shadow: 0 2px 5px #00000070;
+        }
+
+        .hero-desc {
+            font-size: 1.25rem;
+            color: #c0d2f0;
+            max-width: 700px;
+            margin: 1.8rem 0;
+            background: rgba(0,20,40,0.35);
+            backdrop-filter: blur(4px);
+            padding: 1rem 1.8rem;
+            border-radius: 40px;
+            border-left: 6px solid #00c2ff;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin: 2.5rem 0 1.5rem;
+        }
+
+        .btn {
+            padding: 0.9rem 2.3rem;
+            border-radius: 60px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+            border: 1px solid transparent;
+            font-size: 1.05rem;
+            box-shadow: 0 5px 15px #00000040;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #00bfff, #2d7aff);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(145deg, #2d7aff, #00bfff);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px #00bfffff;
+        }
+
+        .btn-outline {
+            border: 2px solid #4d9eff;
+            color: #ecf5ff;
+            background: transparent;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-outline:hover {
+            background: #1f3b70;
+            border-color: #00f2ff;
+        }
+
+        .btn-cv {
+            background: rgba(255,215,0,0.15);
+            border: 2px solid #ffd966;
+            color: #fff2c0;
+        }
+        .btn-cv:hover {
+            background: #ffd96630;
+            border-color: #ffee88;
+            color: white;
+        }
+
+        .contact-info {
+            margin-top: 2rem;
+            color: #b8d2ff;
+            font-size: 1.15rem;
+            background: rgba(0,15,30,0.5);
+            backdrop-filter: blur(5px);
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            display: inline-block;
+        }
+        .contact-info i {
+            color: #00ffc3;
+            margin-right: 0.5rem;
+        }
+
+        section {
+            padding: 5rem 8%;
+            scroll-margin-top: 80px;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            border-left: 10px solid #00e5ff;
+            padding-left: 1.8rem;
+            text-shadow: 0 2px 8px #00000080;
+        }
+        .section-title span {
+            color: #00f2ff;
+            background: linear-gradient(145deg, #b3e0ff, #00dcff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* research paper cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 2rem;
+        }
+
+        .glass-card {
+            background: rgba(12, 25, 45, 0.75);
+            backdrop-filter: blur(15px);
+            border: 1.5px solid #3b68b0;
+            border-radius: 36px;
+            padding: 2rem;
+            transition: 0.25s ease-out;
+            box-shadow: 0 25px 35px -10px #000000d0;
+            border-top: 1px solid #7fb9ff;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .glass-card:hover {
+            border-color: #00e5ff;
+            transform: translateY(-10px) scale(1.01);
+            background: rgba(20, 40, 70, 0.85);
+            box-shadow: 0 30px 50px -10px #00a6ff60;
+        }
+
+        .glass-card h3 {
+            font-size: 1.7rem;
+            color: #e6f3ff;
+            margin-bottom: 0.7rem;
+            line-height: 1.4;
+        }
+
+        .paper-journal {
+            font-weight: 600;
+            color: #6bc5ff;
+            font-size: 1.1rem;
+            margin: 0.5rem 0 0.8rem;
+        }
+
+        .paper-desc {
+            color: #b8d5ff;
+            font-size: 1rem;
+            margin-bottom: 1.2rem;
+            flex-grow: 1;
+        }
+
+        .paper-meta {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .badge {
+            background: #1e3b60;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            color: #c6e2ff;
+            border: 1px solid #4280b0;
+        }
+
+        .paper-links {
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+            margin-top: auto;
+        }
+        .paper-links a {
+            color: #aae0ff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+            font-size: 0.98rem;
+            border-bottom: 1px dotted #00bfff;
+            cursor: pointer;
+        }
+        .paper-links a:hover {
+            color: white;
+            border-bottom: 1px solid white;
+        }
+        .paper-links i {
+            margin-right: 0.4rem;
+            color: #00e5ff;
+        }
+
+        /* reference cards with email icons */
+        .ref-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .ref-card {
+            background: rgba(12, 28, 50, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid #3b68b0;
+            border-radius: 32px;
+            padding: 2rem 1.8rem;
+            text-align: center;
+            transition: 0.3s;
+            box-shadow: 0 15px 30px #00000080;
+        }
+        .ref-card:hover {
+            border-color: #00ecff;
+            background: #12315e;
+            transform: translateY(-7px);
+        }
+        .ref-card i {
+            font-size: 3rem;
+            color: #46dcff;
+            margin-bottom: 1rem;
+        }
+        .email-icon {
+            margin-top: 0.8rem;
+            font-size: 1rem;
+            color: #b0d5ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+        .email-icon i {
+            font-size: 1.2rem;
+            color: #00f0ff;
+            margin: 0;
+        }
+        .email-icon span {
+            word-break: break-word;
+            color: #dcf0ff;
+        }
+
+        /* tools scroll */
+        .library-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 2rem;
+            padding: 2rem 0.5rem;
+            margin: 2rem 0;
+            scrollbar-width: thin;
+            scrollbar-color: #00dcff #1e345a;
+        }
+        .library-scroll::-webkit-scrollbar {
+            height: 10px;
+        }
+        .library-scroll::-webkit-scrollbar-track {
+            background: #142c50;
+            border-radius: 20px;
+        }
+        .library-scroll::-webkit-scrollbar-thumb {
+            background: #00d0ff;
+            border-radius: 20px;
+        }
+        .library-card {
+            min-width: 320px;
+            background: rgba(16, 34, 60, 0.9);
+            backdrop-filter: blur(8px);
+            border: 2px solid #3b6bb0;
+            border-radius: 36px;
+            padding: 2rem;
+        }
+
+        .idea-chip {
+            background: #112c4e;
+            border-left: 6px solid #00dcff;
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            font-size: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 4rem 5%;
+            border-top: 1px solid #264a7a;
+            background: rgba(2, 8, 20, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            position: relative;
+            background: linear-gradient(145deg, #0a1a2f, #07111f);
+            margin: 3% auto;
+            padding: 2.5rem;
+            border: 2px solid #00e5ff;
+            border-radius: 40px;
+            width: 90%;
+            max-width: 1000px;
+            color: #eef4ff;
+            box-shadow: 0 0 50px #00a6ff60;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 25px;
+            top: 15px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 2001;
+        }
+
+        .close-modal:hover {
+            color: #00e5ff;
+            transform: scale(1.2);
+        }
+
+        .modal-article h1 {
+            font-size: 2.5rem;
+            color: #00e5ff;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #3b68b0;
+            padding-bottom: 1rem;
+        }
+
+        .modal-article h2 {
+            font-size: 1.8rem;
+            color: #7ad0ff;
+            margin: 2rem 0 1rem;
+        }
+
+        .modal-article p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #d0e2ff;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-article ul {
+            margin: 1rem 0 2rem 2rem;
+            color: #b8d5ff;
+        }
+
+        .modal-article li {
+            margin: 0.5rem 0;
+            font-size: 1.1rem;
+        }
+
+        .animations-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .animation-item {
+            background: rgba(20, 40, 70, 0.6);
+            border-radius: 20px;
+            padding: 1rem;
+            border: 1px solid #3b68b0;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .animation-item:hover {
+            border-color: #00e5ff;
+            transform: scale(1.02);
+        }
+
+        .animation-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .animation-item h4 {
+            color: #7ad0ff;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .animation-item p {
+            font-size: 0.9rem;
+            color: #b0c9ff;
+            margin: 0;
+        }
+
+        /* Image Popup */
+        #imagePopup {
+            display: none;
+            position: fixed;
+            z-index: 3000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        #popupImg {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border: 3px solid #00e5ff;
+            border-radius: 20px;
+            box-shadow: 0 0 50px #00a6ff;
+        }
+
+        #popupClose {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 3001;
+        }
+
+        #popupClose:hover {
+            color: #00e5ff;
+            transform: scale(1.2);
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .tag {
+            background: #1e3b60;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #c6e2ff;
+            border: 1px solid #4280b0;
+        }
+
+        @media (max-width: 900px) {
+            .hero { flex-direction: column; text-align: center; }
+            .hero-content { max-width: 100%; }
+            .hero-image { max-width: 100%; margin-top: 2rem; }
+            .hero-name { font-size: 3.8rem; }
+            .ref-grid { grid-template-columns: 1fr; }
+            .modal-content { width: 95%; padding: 1.5rem; }
+            .modal-article h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pinn-bg"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="content">
+        <nav>
+            <div class="logo">DR. MUHAMMAD IMRAN KHAN</div>
+            <div class="nav-links">
+                <a href="#published">Published</a>
+                <a href="#under-review">Under Review</a>
+                <a href="#journey">Journey</a>
+                <a href="#achievements">Certificates</a>
+                <a href="#ref">References</a>
+                <a href="#future">Interests</a>
+                <a href="#tools">Tools</a>
+            </div>
+        </nav>
+
+        <!-- Hero Section with CV button -->
+        <section class="hero">
+            <div class="hero-content">
+                <div class="hero-suptitle">PHYSICS-INFORMED NEURAL NETWORKS · CFD</div>
+                <h1 class="hero-name">Muhammad Imran Khan</h1>
+                <div class="hero-tagline">PhD Applied Mathematics · Scientific Machine Learning & Data-Driven Modeling</div>
+                <p class="hero-desc">
+                    Citations: 553+ | h-index: 11 | i10-index: 13 | Total Impact Factor: 108.8+<br>
+                    Visiting Lecturer, International Islamic University Islamabad<br>
+                    Open for postdoctoral positions in PINN, CFD, Scientific ML
+                </p>
+
+                <div class="btn-group">
+                    <a href="#published" class="btn btn-primary"><i class="fas fa-flask"></i> Publications</a>
+                    <a href="https://scholar.google.com/citations?user=5jmVPG4AAAAJ&hl=en" target="_blank" class="btn btn-outline"><i class="ai ai-google-scholar"></i> Google Scholar</a>
+                    <!-- NEW: CV button opens drive link in new tab -->
+                    <a href="https://drive.google.com/file/d/1_GB3sUCd9Z8eF6SUZAVkzBeTQJNO_FTG/view?usp=sharing" target="_blank" class="btn btn-cv"><i class="fas fa-file-pdf"></i> Download CV</a>
+                </div>
+
+                <div class="contact-info">
+                    <i class="fas fa-envelope"></i> muhammad.phdmat132@iiu.edu.pk • its.imkhan401@gmail.com<br>
+                    <i class="fas fa-phone-alt"></i> +92 301 3936401
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="imran.jpeg" alt="Muhammad Imran Khan" onerror="this.src='https://placehold.co/400x400/1a2a4a/00bfff?text=Dr.+Imran'">
+            </div>
+        </section>
+
+        <!-- PUBLISHED RESEARCH PAPERS -->
+        <section id="published">
+            <h2 class="section-title">Published <span>Research</span></h2>
+            <div class="card-grid">
+                <!-- Paper 1 -->
+                <div class="glass-card" onclick="openResearchModal('paper1')">
+                    <h3>Temporal stability and non-unique solution of reacting Eyring Powell flows</h3>
+                    <div class="paper-journal">Engineering Applications of Artificial Intelligence · 2025</div>
+                    <p class="paper-desc">Neural network-based stability analysis for non-Newtonian reacting flows with entropy generation. Novel PINN framework for bifurcation study.</p>
+                    <div class="paper-meta"><span class="badge">PINN</span><span class="badge">Reacting flows</span><span class="badge">Stability</span></div>
+                    <div class="paper-links" onclick="event.stopPropagation()">
+                        <a href="https://scholar.google.com/citations?user=5jmVPG4AAAAJ&hl=en" target="_blank"><i class="ai ai-google-scholar"></i> Read full paper</a>
+                        <a href="https://scholar.google.com/citations?user=5jmVPG4AAAAJ&hl=en" target="_blank"><i class="fas fa-external-link-alt"></i> Publisher</a>
+                    </div>
+                </div>
+                <!-- Paper 2 -->
+                <div class="glass-card" onclick="openResearchModal('paper2')">
+                    <h3>Advanced computational intelligence approach for heat transfer in MHD peristaltic flow</h3>
+                    <div class="paper-journal">Int. Comm. Heat Mass Transfer · 2025</div>
+                    <p class="paper-desc">Entropy generation analysis of non-Newtonian fluid with viscous dissipation using artificial neural networks (ANN) and Levenberg-Marquardt scheme.</p>
+                    <div class="paper-meta"><span class="badge">ANN</span><span class="badge">MHD</span><span class="badge">Peristaltic</span></div>
+                    <div class="paper-links" onclick="event.stopPropagation()">
+                        <a href="https://scholar.google.com/citations?user=5jmVPG4AAAAJ&hl=en" target="_blank"><i class="ai ai-google-scholar"></i> Read full paper</a>
+                    </div>
+                </div>
+                <!-- Paper 3 -->
+                <div class="glass-card" onclick="openResearchModal('paper3')">
+                    <h3>PINN-based numerical modeling of MHD flows in porous media with linear stretching</h3>
+                    <div class="paper-journal">Int. Comm. Heat Mass Transfer · 2026</div>
+                    <p class="paper-desc">Physics-Informed Neural Networks for magnetohydrodynamic boundary layer flow through porous medium. Comparison with numerical solvers.</p>
+                    <div class="paper-meta"><span class="badge">PINN</span><span class="badge">Porous media</span><span class="badge">MHD</span></div>
+                    <div class="paper-links" onclick="event.stopPropagation()">
+                        <a href="https://scholar.google.com/citations?user=5jmVPG4AAAAJ&hl=en" target="_blank"><i class="ai ai-google-scholar"></i> Read full paper</a>
+                    </div>
+                </div>
+                <!-- Paper 4 -->
+                <div class="glass-card" onclick="openResearchModal('paper4')">
+                    <h3>Advanced intelligent computing ANN for plasma electrohydrodynamics</h3>
+                    <div class="paper-journal">Int. Comm. Heat Mass Transfer · 2024</div>
+                    <p class="paper-desc">Artificial neural network modeling of electrohydrodynamic (EHD) flows with nonlinear convection and electric field effects.</p>
+                    <div class="paper-meta"><span class="badge">ANN</span><span class="badge">EHD</span><span class="badge">Plasma</span></div>
+                    <div class="paper-links" onclick="event.stopPropagation()">
+                        <a href="https://scholar.google.com/citations?user=5jmVPG4AAAAJ&hl=en" target="_blank"><i class="ai ai-google-scholar"></i> Read full paper</a>
+                    </div>
+                </div>
+                <!-- Paper 5 -->
+                <div class="glass-card" onclick="openResearchModal('paper5')">
+                    <h3>Advanced Computational Framework for Stability of Non-Newtonian Fluid Flow</h3>
+                    <div class="paper-journal">Mathematics · 2024</div>
+                    <p class="paper-desc">Spectral and neural stability analysis of Eyring-Powell fluid with mixed convection. Identification of critical parameters for transition.</p>
+                    <div class="paper-meta"><span class="badge">Stability</span><span class="badge">Spectral method</span><span class="badge">PINN</span></div>
+                    <div class="paper-links" onclick="event.stopPropagation()">
+                        <a href="https://scholar.google.com/citations?user=5jmVPG4AAAAJ&hl=en" target="_blank"><i class="ai ai-google-scholar"></i> Read full paper</a>
+                    </div>
+                </div>
+                <!-- Paper 6 -->
+                <div class="glass-card" onclick="openResearchModal('paper6')">
+                    <h3>Numerical investigation of viscous effects on the nonlinear Burgers equation</h3>
+                    <div class="paper-journal">Turkish Journal of Mathematics · 2021</div>
+                    <p class="paper-desc">Finite difference and spectral analysis of Burgers equation for shock formation and viscous dissipation benchmarks.</p>
+                    <div class="paper-meta"><span class="badge">Burgers</span><span class="badge">FDM</span><span class="badge">Turbulence</span></div>
+                    <div class="paper-links" onclick="event.stopPropagation()">
+                        <a href="https://scholar.google.com/citations?user=5jmVPG4AAAAJ&hl=en" target="_blank"><i class="ai ai-google-scholar"></i> Read full paper</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    <!-- UNDER REVIEW RESEARCH SECTION -->
+<section id="under-review">
+    <h2 class="section-title">Peer‑reviewed <span>& under review</span></h2>
+    <div class="card-grid">
+
+        <!-- 1. Stochastic Heat Transfer -->
+        <div class="glass-card" onclick="openResearchModal('stochastic-heat')">
+            <i class="fas fa-fire"></i>
+            <h3>Stochastic Heat Transfer</h3>
+            <div class="paper-journal">M. Nazim, M. Imran Khan, A. Zeeshan · Nonlinear science (revision)</div>
+            <p class="paper-desc">Uncertainty propagation in heat problems using PINN + Monte Carlo. 2x faster convergence.</p>
+            <div class="tag-list">
+                <span class="badge">PINN</span>
+                <span class="badge">stochastic PDE</span>
+                <span class="badge">Python</span>
+            </div>
+            <span style="color:#ffaa33;">click for simulation →</span>
+        </div>
+
+        <!-- 2. Two-Phase Dusty Flow -->
+        <div class="glass-card" onclick="openResearchModal('dusty-flow')">
+            <i class="fas fa-wind"></i>
+            <h3>Two‑Phase Dusty Flow</h3>
+            <div class="paper-journal">Nazim, El Khider, Almakki · under review @ Adv. Theory Sim.</div>
+            <p class="paper-desc">PINN + ADAM optimizer for particle‑fluid systems. Experimental validation.</p>
+            <div class="tag-list">
+                <span class="badge">multiphase</span>
+                <span class="badge">ADAM</span>
+                <span class="badge">TensorFlow</span>
+            </div>
+            <span style="color:#ffaa33;">video & math →</span>
+        </div>
+
+        <!-- 3. Mixed Convection over Inclined Cylinder -->
+        <div class="glass-card" onclick="openResearchModal('inclined-cylinder')">
+            <i class="fas fa-stream"></i>
+            <h3>Mixed Convection over Inclined Cylinder</h3>
+            <div class="paper-journal">M. Shoaib, M. Almakki, M. El Khider · under review</div>
+            <p class="paper-desc">S-PINN for Casson fluid with MHD and radiation. Uncertainty bands for velocity/temperature.</p>
+            <div class="tag-list">
+                <span class="badge">MHD</span>
+                <span class="badge">Casson fluid</span>
+                <span class="badge">S-PINN</span>
+            </div>
+            <span style="color:#ffaa33;">animations →</span>
+        </div>
+
+        <!-- 4. Flow over Circular Cylinder (PINN) -->
+        <div class="glass-card" onclick="openResearchModal('cylinder-flow')">
+            <i class="fas fa-circle-notch"></i>
+            <h3>Flow over Circular Cylinder (PINN)</h3>
+            <div class="paper-journal">M. Imran Khan, M. Nazim, A. Zeeshan · under review @ EAAI</div>
+            <p class="paper-desc">Second‑order optimization (L‑BFGS) for stochastic fluid flow. Vortex shedding with uncertainty.</p>
+            <div class="tag-list">
+                <span class="badge">Navier‑Stokes</span>
+                <span class="badge">L‑BFGS</span>
+                <span class="badge">PyTorch</span>
+            </div>
+            <span style="color:#ffaa33;">simulation →</span>
+        </div>
+
+        <!-- 5. Hybrid Stochastic-Deterministic -->
+        <div class="glass-card" onclick="openResearchModal('hybrid-framework')">
+            <i class="fas fa-cubes"></i>
+            <h3>Hybrid Stochastic‑Deterministic</h3>
+            <div class="paper-journal">Nazim, Khan, Zeeshan · revision submitted</div>
+            <p class="paper-desc">Monte Carlo + Polynomial Chaos for relaxation systems. New UQ framework.</p>
+            <div class="tag-list">
+                <span class="badge">UQ</span>
+                <span class="badge">PCE</span>
+                <span class="badge">Python</span>
+            </div>
+            <span style="color:#ffaa33;">view details →</span>
+        </div>
+
+        <!-- 6. Non-Intrusive PCE for Bioheat Equation -->
+        <div class="glass-card" onclick="openResearchModal('bioheat-pce')">
+            <i class="fas fa-heartbeat"></i>
+            <h3>Non-Intrusive PCE for Bioheat Equation</h3>
+            <div class="paper-journal">M. Imran Khan, M. Nazim · under review</div>
+            <p class="paper-desc">Stochastic perfusion in Pennes bioheat model using PCE/NISP. Gaussian/Lognormal distributions for tissue temperature UQ.</p>
+            <div class="tag-list">
+                <span class="badge">Bioheat</span>
+                <span class="badge">PCE</span>
+                <span class="badge">NISP</span>
+            </div>
+            <span style="color:#ffaa33;">simulations →</span>
+        </div>
+
+        <!-- 7. Adam-Optimizer Based Deep Learning – Vertical Sheet -->
+        <div class="glass-card" onclick="openResearchModal('vertical-sheet')">
+            <i class="fas fa-arrow-up"></i>
+            <h3>Adam-Optimized PINN – Vertical Stretching Sheet</h3>
+            <div class="paper-journal">Ahmed Jan, M. Imran Khan, U. Farooq · under review</div>
+            <p class="paper-desc">Supervised PINN + Adam optimizer for mixed convection, Joule heating & viscous dissipation over vertical sheet.</p>
+            <div class="tag-list">
+                <span class="badge">PINN</span>
+                <span class="badge">Adam</span>
+                <span class="badge">MHD</span>
+                <span class="badge">Joule heating</span>
+            </div>
+            <span style="color:#ffaa33;">velocity & temp profiles →</span>
+        </div>
+
+        <!-- 8. Stability Analysis – Eyring-Powell over Shrinking Wedges -->
+        <div class="glass-card" onclick="openResearchModal('eyring-powell-wedges')">
+            <i class="fas fa-balance-scale"></i>
+            <h3>Deep Learning Stability – Eyring-Powell Shrinking Wedges</h3>
+            <div class="paper-journal">I. Khan, A. Zeeshan, M. B. Arain · under review</div>
+            <p class="paper-desc">LMS-BPNN for dual solutions & temporal stability of reacting Eyring-Powell flow over shrinking wedges.</p>
+            <div class="tag-list">
+                <span class="badge">stability analysis</span>
+                <span class="badge">dual solutions</span>
+                <span class="badge">LMS-BPNN</span>
+                <span class="badge">chemical reaction</span>
+            </div>
+            <span style="color:#ffaa33;">bifurcation & eigenvalues →</span>
+        </div>
+
+        <!-- 9. PINN-SR – Blood Flow in Regular Stenotic Artery -->
+        <div class="glass-card" onclick="openResearchModal('regular-stenotic-artery')">
+            <i class="fas fa-heartbeat"></i>
+            <h3>PINN-SR – Regular Stenotic Artery Blood Flow</h3>
+            <div class="paper-journal">M. Imran Khan, M. Almakki, M. El Khider · under review</div>
+            <p class="paper-desc">PINN + Sparse Regression discovers nonlinear coupled PDEs of pulsatile Sutterby fluid in stenosed artery.</p>
+            <div class="tag-list">
+                <span class="badge">PINN-SR</span>
+                <span class="badge">SINDy</span>
+                <span class="badge">stenosis</span>
+                <span class="badge">blood flow</span>
+            </div>
+            <span style="color:#ffaa33;">PDE discovery →</span>
+        </div>
+
+        <!-- 10. Reiner-Philippoff Hybrid Nanofluid – Curved Surface -->
+        <div class="glass-card" onclick="openResearchModal('reiner-philippoff-curved')">
+            <i class="fas fa-wave-square"></i>
+            <h3>Reiner-Philippoff Hybrid Nanofluid – Curved Surface</h3>
+            <div class="paper-journal">M. Imran Khan, A. Zeeshan, N. Ijaz · under review</div>
+            <p class="paper-desc">LMS-BPNN predicts non-similar flow & heat transfer of ethylene glycol-based RP hybrid nanofluid on curved stretching surface.</p>
+            <div class="tag-list">
+                <span class="badge">hybrid nanofluid</span>
+                <span class="badge">LMS-BPNN</span>
+                <span class="badge">curved surface</span>
+                <span class="badge">viscous dissipation</span>
+            </div>
+            <span style="color:#ffaa33;">thermal boundary layer →</span>
+        </div>
+
+        <!-- 11. PINN-SR – Irregular Symmetric Stenosis (latest one) -->
+        <div class="glass-card" onclick="openResearchModal('irregular-stenosis')">
+            <i class="fas fa-brain"></i>
+            <h3>PINN-SR & Adam – Irregular Symmetric Stenosis</h3>
+            <div class="paper-journal">M. Imran Khan, M. Shoaib, Abdullah Shah · under review</div>
+            <p class="paper-desc">Adam-optimized PINN-SR discovers governing PDEs of nonlinear coupled blood flow in irregular symmetric stenotic artery from noisy data.</p>
+            <div class="tag-list">
+                <span class="badge">PINN-SR</span>
+                <span class="badge">SINDy</span>
+                <span class="badge">Adam</span>
+                <span class="badge">stenosis</span>
+                <span class="badge">blood flow</span>
+            </div>
+            <span style="color:#ffaa33;">sparse PDE recovery →</span>
+        </div>
+
+    </div>
+</section>
+
+        <!-- Professional Journey -->
+        <section id="journey">
+            <h2 class="section-title">Professional <span>Journey</span></h2>
+            <div class="card-grid">
+                <div class="glass-card" onclick="event.stopPropagation()">
+                    <h3>Visiting Lecturer</h3>
+                    <p>International Islamic University Islamabad · 2020 – 2025</p>
+                    <p style="color:#b4dcff;">“Obedient, honest and dedicated” — Prof. Ishfaq Ahmad (Chairman)</p>
+                </div>
+                <div class="glass-card" onclick="event.stopPropagation()">
+                    <h3>PhD Applied Mathematics</h3>
+                    <p>International Islamic University · 2024</p>
+                    <p style="color:#b4dcff;">Thesis: Computational analysis of non-Newtonian flows using neural networks</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Certificates (Drive links) -->
+        <section id="achievements">
+            <h2 class="section-title">Certificates <span>& Achievements</span></h2>
+            <div class="card-grid">
+                <div class="glass-card" onclick="window.open('https://drive.google.com/file/d/15y2uatMzPxO8CrucbbOY-0IDVpU1P-px/view?usp=sharing', '_blank')">
+                    <h3>📄 Intl. Conference 2023</h3>
+                    <p>Pakistan Academy of Sciences · Fluid Mechanics</p>
+                    <p style="color:#00eeff;">View on Drive →</p>
+                </div>
+                <div class="glass-card" onclick="window.open('https://drive.google.com/file/d/155qivjvjxbhsDkbXEz6OwChP1vuWivDN/view?usp=sharing', '_blank')">
+                    <h3>📄 Visiting Faculty Certificate</h3>
+                    <p>IIUI · Fall 2020 – Spring 2025</p>
+                    <p style="color:#00eeff;">View on Drive →</p>
+                </div>
+                <div class="glass-card" onclick="window.open('https://drive.google.com/file/d/1wV_Fd31H52coowJYuV6MquGc21mWqWKH/view?usp=sharing', '_blank')">
+                    <h3>📄 DUNE-PDELab Workshop</h3>
+                    <p>COMSATS · 2018 (Organizer)</p>
+                    <p style="color:#00eeff;">View on Drive →</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- References – email icons fixed -->
+        <section id="ref">
+            <h2 class="section-title">Professional <span>References</span></h2>
+            <div class="ref-grid">
+                <div class="ref-card"><i class="fas fa-user-tie"></i><h4>Dr. Ahmad Zeeshan</h4><p>Professor, IIUI</p><div class="email-icon"><i class="fas fa-envelope"></i><span>ahmad.zeeshan@iiu.edu.pk</span></div></div>
+                <div class="ref-card"><i class="fas fa-user-tie"></i><h4>Dr. Abdullah Shah</h4><p>Professor, CUI & KFUPM</p><div class="email-icon"><i class="fas fa-envelope"></i><span>abdullah_shah@comsats.edu.pk</span></div></div>
+                <div class="ref-card"><i class="fas fa-user-tie"></i><h4>Dr. Mohammed Almakki</h4><p>Amity University Dubai</p><div class="email-icon"><i class="fas fa-envelope"></i><span>m.almakki1977@gmail.com</span></div></div>
+                <div class="ref-card"><i class="fas fa-user-tie"></i><h4>Dr. Zaheer Asghar</h4><p>PIEAS, Pakistan</p><div class="email-icon"><i class="fas fa-envelope"></i><span>zaheerasghar@pieas.edu.pk</span></div></div>
+                <div class="ref-card"><i class="fas fa-user-tie"></i><h4>Dr. Bilal Qureshi</h4><p>Univ of Lakki Marwat</p><div class="email-icon"><i class="fas fa-envelope"></i><span>muhdbilal.qureshi@gmail.com</span></div></div>
+                <div class="ref-card"><i class="fas fa-user-tie"></i><h4>Dr. Nasir Ali</h4><p>Professor, IIUI</p><div class="email-icon"><i class="fas fa-envelope"></i><span>nasir.ali@iiu.edu.pk</span></div></div>
+                <div class="ref-card"><i class="fas fa-user-tie"></i><h4>Dr. Umar Farooq</h4><p>CUI & Harbin Eng. Univ</p><div class="email-icon"><i class="fas fa-envelope"></i><span>umer_farooq@hrbeu.edu.cn</span></div></div>
+            </div>
+        </section>
+
+        <!-- Interests -->
+        <section id="future">
+            <h2 class="section-title">Scientific <span>Interests</span></h2>
+            <div style="display:flex; flex-wrap:wrap; gap:1rem;">
+                <div class="idea-chip">Physics-Informed Neural Networks</div>
+                <div class="idea-chip">Scientific Machine Learning</div>
+                <div class="idea-chip">Stability of non‑Newtonian flows</div>
+                <div class="idea-chip">Hybrid ANN‑numerical methods</div>
+                <div class="idea-chip">MHD & porous media</div>
+                <div class="idea-chip">Reduced‑order modeling</div>
+                <div class="idea-chip">Uncertainty quantification</div>
+            </div>
+        </section>
+
+        <!-- Tools -->
+        <section id="tools">
+            <h2 class="section-title">Technical <span>Skills</span></h2>
+            <div class="library-scroll">
+                <div class="library-card"><i class="fab fa-python"></i><h3>Python</h3><p>PyTorch, TensorFlow, PINN</p><span class="badge">Advanced</span></div>
+                <div class="library-card"><i class="fas fa-brain"></i><h3>DUNE PDELab</h3><p>High‑performance PDE</p><span class="badge">Specialized</span></div>
+                <div class="library-card"><i class="fas fa-chart-line"></i><h3>COMSOL</h3><p>CFD & multiphysics</p><span class="badge">Advanced</span></div>
+                <div class="library-card"><i class="fas fa-calculator"></i><h3>MATLAB</h3><p>Numerics & vis.</p><span class="badge">Proficient</span></div>
+                <div class="library-card"><i class="fas fa-cogs"></i><h3>ANSYS</h3><p>FEA / CFD</p><span class="badge">Experienced</span></div>
+                <div class="library-card"><i class="fas fa-database"></i><h3>LaTeX / Git</h3><p>Documentation, version control</p><span class="badge">Advanced</span></div>
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2026 Dr. Muhammad Imran Khan · PhD Applied Mathematics</p>
+            <p style="margin-top:1rem;">
+                <i class="fas fa-envelope"></i> muhammad.phdmat132@iiu.edu.pk · 
+                <i class="fas fa-phone-alt"></i> +92 301 3936401<br>
+                <a href="https://drive.google.com/file/d/1_GB3sUCd9Z8eF6SUZAVkzBeTQJNO_FTG/view?usp=sharing" target="_blank" style="color:#80d4ff;">Download CV</a> · 
+                <a href="https://scholar.google.com/citations?user=5jmVPG4AAAAJ&hl=en" target="_blank" style="color:#80d4ff;">Google Scholar</a>
+            </p>
+        </footer>
+    </div>
+    
+    <!-- MODAL FOR RESEARCH DETAILS -->
+    <div id="researchModal" class="modal">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <div class="modal-content" id="modalBody"></div>
+    </div>
+
+    <!-- Image Popup -->
+    <div id="imagePopup" onclick="closeImagePopup()">
+        <span id="popupClose" onclick="closeImagePopup()">&times;</span>
+        <img id="popupImg" src="">
+    </div>
+
+    <!-- Background animation script -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function initParticles(n = 200) {
+                particles = [];
+                for (let i = 0; i < n; i++) {
+                    particles.push({
+                        x: Math.random(),
+                        y: Math.random(),
+                        vx: (Math.random() - 0.5) * 0.002,
+                        vy: (Math.random() - 0.5) * 0.002,
+                        radius: 1.5 + Math.random() * 2.5,
+                        intensity: 0.3 + Math.random() * 0.6
+                    });
+                }
+            }
+            initParticles();
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                // connections
+                for (let i = 0; i < particles.length; i+=2) {
+                    for (let j = i+1; j < particles.length; j+=5) {
+                        const p1 = particles[i];
+                        const p2 = particles[j];
+                        const dx = (p1.x - p2.x) * width;
+                        const dy = (p1.y - p2.y) * height;
+                        const dist = Math.sqrt(dx*dx + dy*dy);
+                        if (dist < 160) {
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x * width, p1.y * height);
+                            ctx.lineTo(p2.x * width, p2.y * height);
+                            ctx.strokeStyle = `rgba(0, 200, 255, ${0.1 * (1 - dist/200)})`;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                // particles
+                for (let p of particles) {
+                    ctx.beginPath();
+                    ctx.arc(p.x * width, p.y * height, p.radius, 0, 2*Math.PI);
+                    ctx.fillStyle = `rgba(80, 200, 255, ${p.intensity*0.6})`;
+                    ctx.fill();
+                    ctx.shadowColor = '#33aaff';
+                    ctx.shadowBlur = 12;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > 1) { p.vx *= -1; p.x = Math.min(1, Math.max(0, p.x)); }
+                    if (p.y < 0 || p.y > 1) { p.vy *= -1; p.y = Math.min(1, Math.max(0, p.y)); }
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+    </script>
+    
+    <!-- Three.js optional layer -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        (function() {
+            const container = document.createElement('div');
+            container.style.position = 'fixed'; container.style.top = '0'; container.style.left = '0';
+            container.style.width = '100%'; container.style.height = '100%'; container.style.zIndex = '2';
+            container.style.pointerEvents = 'none'; container.style.opacity = '0.2';
+            document.body.appendChild(container);
+            try {
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ alpha: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setClearColor(0x000000, 0);
+                container.appendChild(renderer.domElement);
+                const geom = new THREE.BufferGeometry();
+                const count = 1200;
+                const pos = new Float32Array(count*3);
+                for (let i=0; i<count*3; i+=3) { pos[i] = (Math.random()-0.5)*60; pos[i+1] = (Math.random()-0.5)*60; pos[i+2] = (Math.random()-0.5)*60; }
+                geom.setAttribute('position', new THREE.BufferAttribute(pos,3));
+                const mat = new THREE.PointsMaterial({ color: 0x3388ff, size: 0.15, transparent: true, opacity: 0.3 });
+                const pts = new THREE.Points(geom, mat);
+                scene.add(pts); camera.position.z = 30;
+                function animateThree() { requestAnimationFrame(animateThree); pts.rotation.y += 0.00015; renderer.render(scene, camera); }
+                animateThree();
+                window.addEventListener('resize', () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+            } catch(e) {}
+        })();
+    </script>
+    
+    <!-- Modal data with images -->
+    <script>
+        const modal = document.getElementById('researchModal');
+        const modalBody = document.getElementById('modalBody');
+        const imagePopup = document.getElementById('imagePopup');
+        const popupImg = document.getElementById('popupImg');
+
+
+        const papers = {
+    'paper1': {
+        title: 'Temporal stability and non-unique solution of reacting Eyring Powell flows',
+        abstract: 'This paper presents a comprehensive analysis of temporal stability and non-unique solutions in reacting Eyring-Powell fluid flows. Using Physics-Informed Neural Networks (PINNs), we investigate the complex bifurcation behavior and stability characteristics of non-Newtonian reacting flows with entropy generation. The novel PINN framework successfully captures multiple solution branches and identifies critical stability thresholds.',
+        methodology: 'We employ a sophisticated PINN architecture with adaptive loss weighting to solve the coupled momentum, energy, and species transport equations. The neural network is trained using a combination of physics-based residuals and boundary condition enforcement. Advanced optimization techniques including L-BFGS and Adam optimizers are used for convergence.',
+        results: 'The PINN framework successfully identified multiple steady-state solutions and their stability characteristics. Key findings include the identification of critical Damköhler numbers where bifurcations occur, and the characterization of solution branches based on entropy generation rates. The results demonstrate excellent agreement with traditional numerical methods while providing additional insights into solution multiplicity.',
+        overviewImg: 'https://via.placeholder.com/800x400/1a2a4a/00bfff?text=Stability+Analysis+Results',
+        outcomes: ['Novel PINN framework for stability analysis', 'Identification of critical bifurcation parameters', 'Validation against traditional numerical methods'],
+        gifs: [
+            { url: 'https://pubs.rsc.org/image/article/2023/NA/d3na00572k/d3na00572k-f7_hi-res.gif', desc: 'Stability regimes showing bifurcation behavior' },
+            { url: 'https://pubs.rsc.org/image/article/2023/CP/d2cp03692d/d2cp03692d-f7_hi-res.gif', desc: 'Multiple solution branches identified by PINN' },
+            { url: 'https://pubs.rsc.org/image/article/2023/NA/d3na00572k/d3na00572k-f7_hi-res.gif', desc: 'Entropy generation patterns across solution branches' }
+        ]
+    },
+    'paper2': {
+        title: 'Advanced computational intelligence approach for heat transfer in MHD peristaltic flow',
+        abstract: 'This research presents an advanced artificial neural network (ANN) approach for analyzing heat transfer and entropy generation in magnetohydrodynamic (MHD) peristaltic flow of non-Newtonian fluids. The study incorporates viscous dissipation effects and uses the Levenberg-Marquardt optimization scheme for efficient training.',
+        methodology: 'The governing equations are transformed into a system of ordinary differential equations using appropriate similarity transformations. An ANN architecture with multiple hidden layers is designed to capture the complex nonlinear relationships. The Levenberg-Marquardt algorithm provides fast and robust convergence.',
+        results: 'The ANN model demonstrates excellent accuracy in predicting velocity, temperature, and entropy generation profiles. Parametric studies reveal the significant influence of magnetic field strength and peristaltic wave characteristics on heat transfer enhancement.',
+        overviewImg: 'https://via.placeholder.com/800x400/1a2a4a/00bfff?text=ANN+Heat+Transfer+Results',
+        outcomes: ['Accurate prediction using ANN-LM framework', 'Comprehensive parametric analysis', 'Entropy generation minimization insights'],
+        gifs: [
+            { url: 'https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41598-022-26057-6/MediaObjects/41598_2022_26057_Fig1_HTML.png', desc: 'Velocity profiles under varying MHD effects' },
+            { url: 'https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41598-023-27818-7/MediaObjects/41598_2023_27818_Fig1_HTML.png', desc: 'Temperature distribution patterns' },
+            { url: 'https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41598-022-26057-6/MediaObjects/41598_2022_26057_Fig1_HTML.png', desc: 'Entropy generation contours' }
+        ]
+    },
+    'paper3': {
+        title: 'PINN-based numerical modeling of MHD flows in porous media with linear stretching',
+        abstract: 'This study develops a Physics-Informed Neural Network (PINN) framework for modeling magnetohydrodynamic boundary layer flow through porous media over a linear stretching surface. The approach demonstrates superior accuracy compared to traditional numerical solvers while providing continuous solutions across the domain.',
+        methodology: 'The PINN architecture incorporates the governing PDEs, boundary conditions, and physical constraints directly into the loss function. Automatic differentiation computes the required derivatives, and adaptive weighting balances different loss components during training.',
+        results: 'The PINN model successfully captures the complex flow physics including boundary layer formation, magnetic damping effects, and porous media resistance. Comparison with traditional numerical methods shows excellent agreement with reduced computational cost and mesh-free advantages.',
+        overviewImg: 'https://via.placeholder.com/800x400/1a2a4a/00bfff?text=PINN+MHD+Results',
+        outcomes: ['Mesh-free PDE solution methodology', 'Superior accuracy near boundaries', 'Reduced computational cost'],
+        gifs: [
+            { url: 'https://f1000research-files.f1000.com/manuscripts/178621/56717456-218b-4645-8c21-2e0f43ab151e_figure25.gif', desc: 'Velocity field evolution' },
+            { url: 'https://f1000research-files.f1000.com/manuscripts/178621/56717456-218b-4645-8c21-2e0f43ab151e_figure25.gif', desc: 'Magnetic field influence on flow' },
+            { url: 'https://f1000research-files.f1000.com/manuscripts/178621/56717456-218b-4645-8c21-2e0f43ab151e_figure25.gif', desc: 'PINN training convergence' }
+        ]
+    },
+    'paper4': {
+        title: 'Advanced intelligent computing ANN for plasma electrohydrodynamics',
+        abstract: 'This paper presents an artificial neural network (ANN) approach for modeling electrohydrodynamic (EHD) flows with nonlinear convection and electric field effects. The study focuses on plasma-based flow control applications and demonstrates the effectiveness of machine learning for complex EHD phenomena.',
+        methodology: 'A multi-layer perceptron architecture with physics-informed constraints is developed to solve the coupled Navier-Stokes and Maxwell equations. The network incorporates charge transport dynamics and electric body forces through automatic differentiation.',
+        results: 'The ANN model accurately predicts flow patterns, charge distribution, and electric field effects under various operating conditions. Parametric studies reveal optimal configurations for EHD flow control applications.',
+        overviewImg: 'https://via.placeholder.com/800x400/1a2a4a/00bfff?text=EHD+Flow+Results',
+        outcomes: ['Novel ANN framework for EHD flows', 'Accurate prediction of charge transport', 'Optimization insights for plasma actuators'],
+        gifs: [
+            { url: 'https://media.springernature.com/lw1200/springer-static/image/art%3A10.1007%2Fs12668-021-00857-y/MediaObjects/12668_2021_857_Fig1_HTML.png', desc: 'Charge density evolution' },
+            { url: 'https://media.springernature.com/lw1200/springer-static/image/art%3A10.1007%2Fs12668-021-00857-y/MediaObjects/12668_2021_857_Fig1_HTML.png', desc: 'Electric field distribution' },
+            { url: 'https://media.springernature.com/lw1200/springer-static/image/art%3A10.1007%2Fs12668-021-00857-y/MediaObjects/12668_2021_857_Fig1_HTML.png', desc: 'EHD-induced flow patterns' }
+        ]
+    },
+    'paper5': {
+        title: 'Advanced Computational Framework for Stability of Non-Newtonian Fluid Flow',
+        abstract: 'This research develops a comprehensive computational framework combining spectral methods and neural networks for analyzing the stability of non-Newtonian fluid flows. The study focuses on Eyring-Powell fluid with mixed convection effects and identifies critical parameters for flow transition.',
+        methodology: 'A hybrid approach combining spectral collocation methods with neural network verification is employed. Linear stability analysis is performed using the spectral method, while nonlinear evolution is tracked using PINNs. Parameter sensitivity is analyzed through systematic variation.',
+        results: 'Critical Reynolds numbers and Grashof numbers for flow transition are identified. The framework successfully predicts the onset of instabilities and provides insights into the mechanisms driving transition in non-Newtonian flows.',
+        overviewImg: 'https://via.placeholder.com/800x400/1a2a4a/00bfff?text=Stability+Framework',
+        outcomes: ['Critical stability parameters identified', 'Hybrid spectral-PINN methodology', 'Comprehensive stability maps'],
+        gifs: [
+            { url: 'https://pubs.rsc.org/image/article/2023/NA/d3na00572k/d3na00572k-f7_hi-res.gif', desc: 'Neutral stability curves' },
+            { url: 'https://pubs.rsc.org/image/article/2023/CP/d2cp03692d/d2cp03692d-f7_hi-res.gif', desc: 'Perturbation growth rates' },
+            { url: 'https://f1000research-files.f1000.com/manuscripts/178621/56717456-218b-4645-8c21-2e0f43ab151e_figure25.gif', desc: 'Flow transition visualization' }
+        ]
+    },
+    'paper6': {
+        title: 'Numerical investigation of viscous effects on the nonlinear Burgers equation',
+        abstract: 'This paper presents a detailed numerical investigation of viscous effects on the nonlinear Burgers equation, focusing on shock formation and viscous dissipation benchmarks. Finite difference and spectral methods are employed to capture the complex dynamics.',
+        methodology: 'High-order finite difference schemes and spectral collocation methods are implemented for solving the Burgers equation. Adaptive mesh refinement and time-stepping strategies ensure accurate resolution of shock structures.',
+        results: 'The numerical methods successfully capture shock formation, propagation, and viscous dissipation effects. Benchmark comparisons demonstrate the accuracy and efficiency of different numerical approaches for various Reynolds numbers.',
+        overviewImg: 'https://via.placeholder.com/800x400/1a2a4a/00bfff?text=Burgers+Results',
+        outcomes: ['Comprehensive numerical comparison', 'Shock dynamics characterization', 'Benchmark solutions established'],
+        gifs: [
+            { url: 'https://i.sstatic.net/9nWdkunK.gif', desc: 'Shock formation process' },
+            { url: 'https://donghuisun.com/assets/img/post/Numerical_Methods_for_MHD/burgers_equation_animation.gif', desc: 'Viscous dissipation effects' },
+            { url: 'https://i.sstatic.net/hTDwX.gif', desc: 'Method comparison results' }
+        ]
+    },
+    'stochastic-heat': {
+        title: 'Analysis of Parameter Uncertainty on Stochastic Heat Transfer',
+        abstract: 'Uncertainty quantification has become an essential element of the current computational modeling in the domain of thermal and transport sciences. The real world of engineering systems, such as environmental and chemical reactors, biomedical as well as energy systems, are subject to randomness in the input parameters. The parameters flow velocity, rate of reaction, diffusion coefficient, and blood perfusion change because of inaccuracy in measurements, the heterogeneity of materials or physiological changes [1-3]. This variability is intrinsic and conventional deterministic formulations, despite being fundamental, may not embody this variability and thus not describe probabilistic behaviour of physical systems fully under uncertain conditions [4, 5]. As a solution to these shortcomings, modern science has put its efforts into the field of uncertainty quantification (UQ), which involves statistically the characterization of model responses and the increase in predictive quality of simulation-based analysis [6, 7].',
+        methodology: 'In this thesis, a hybrid deterministic-stochastic form of modeling of the uncertainty propagation is created in one-dimensional transport and bioheat transfer problems. The method combines Non-Intrusive Spectral Projection (NISP) and Polynomial Chaos Expansion (PCE) to define the random input variables in orthogonal poly bases, allowing the effective uncertainty analysis without having to change the underlying deterministic solvers [8, 9]. Gaussian and LogNormal distributions are used to model parameters that are characterized by advection velocity and reaction rate in advection diffusion reaction (ADR) systems, blood perfusion in biological tissues, and those that exhibit symmetric and positively skewed variability [10, 11]. It is these uncertainties which are propagated using Monte Carlo (MC) simulations and spectral expansions that make it possible to directly compute the mean, variance, skewness and kurtosis, which are important statistical measures of the overall distribution of the given model response [12-14].',
+        results: 'The analysis of this work in the first part investigates one-dimensional advection diffusion-reaction (ADR) model which is utilized in numerous studies to model both porous and fluid reactive transport. The deterministic formulation provides a reference point whereas the stochastic analysis including the Gaussian and the LogNormal input illustrates the effect of variations in advective velocity and reaction rate on the solute concentration. Probability density function (PDFs) and cumulative distribution functions (CDFs) are statistical post-processing to quantify the probability of extreme outcomes, and give confidence intervals using the Central Limit Theorem [15, 16]. The second part uses a comparable model to the Pennes bioheat equation, which incorporates random perfusion influences in biological tissue. The uncertain perfusion can be propagated efficiently using non-intrusive spectral projection, and the resulting stochastic tissue temperature fields have quantifiable statistical measures [17, 18]. The findings indicate that Gaussian-based modeling generates symmetric variations of temperature, whereas the LogNormal-based modeling generates positive skewness and heavier tails of the distribution- these characteristics are indicative of physiological realism in heat transfer due to perfusion process [19-21].',
+        overviewImg: 'https://i0.wp.com/www.thephysicsmill.com/blog/wp-content/uploads/monte_carlo_for_pi.gif', // MC convergence - heat UQ
+        outcomes: ['Reduced computational cost', 'First PINN for stochastic heat', 'Revision in Nonlinear Science'],
+        gifs: [
+            { url: 'https://csdl-images.ieeecomputer.org/trans/tp/2023/01/figures/zhao4-3153225.gif', desc: 'SVM C Prediction Error Convergence' },
+            { url: 'https://i.sstatic.net/TLnbV1Jj.png', desc: 'Power Spectral Density Analysis' },
+            { url: 'https://www.engr.colostate.edu/CBE101/_images/heat_transfer_convective_profile.gif', desc: 'Convective Heat Transfer Profile' }
+        ]
+    },
+    'dusty-flow': {
+        title: 'Stochastic Uncertainty Alignment in Physics-Informed Neural Network: An Optimization of Two-Phase Dusty Flow',
+        abstract: 'Machine learning with surrogate-based modeling plays a significant role in fluid mechanics and engineering problems. Physics-Informed Neural Network (PINN) is an efficient and effective approach for accurately quantifying uncertainty in fluid flow and heat transfer rates. The author focuses on developing stochastic uncertainty alignment in a physics-informed neural network that incorporates the physical constraints imposed by the governing flow equations. The presented work is an extension of traditional PINN method by including stochastic uncertainty in the two-phase dusty flow with stretching boundaries. The governing flow problem contains nonlinear partial differential equations which are transformed into a system of ordinary differential equations. The flow parameters are treated as stochastic inputs to propagate the physics-based uncertainty. The Stochastic Physics-Informed Neural Network (S-PINN) directly integrates physical laws and boundary conditions into the loss function during training. Heat and mass transport phenomena are most affected by increasing values of radiation intensity and nanoparticle volume fraction. There is wide range of applications of these findings in engineering and fluid mechanics i.e. heat dissipation in fusion reactor blankets and car radiators. The magnetic field intensity enhanced the cooling capacity for microelectronics, solar panels, and temperature control in polymer extrusion.',
+        methodology: 'The primary concern of this investigation is to develop an efficient and robust computational algorithm for the quantification of uncertainty in radiative magneto-dusty nanofluid flow. The stochastic physics-informed neural network (S-PINN) model is used with a traditional deterministic approach to analyze uncertainties in physical parameters i.e. thermal radiation and nanoparticle concentration. As a results an accurate prediction and approximate solution are computed for momentum and thermal boundary layer flow of dusty nanofluid.',
+        results: 'The developed S-PINN methodology is a modification of traditional PINN to predict uncertainty in the heat and mass transfer. The author used physical constraints as a loss function in the S-PINN design to approximate heat and mass transfer in the presence of dust particles. Fig. 3 shows the convergence history of the S-PINN over 50,000 steps. The semi-logarithmic plot shows the decay of the total loss as well as the residual loss of both the liquid and dust momentum, energy equations and boundary condition loss. Fig. 3 shows that all residual plots fall steadily at a high learning rate. The overall cumulative loss is which means that the developed S-PINN algorithm predicts the solution with high precision and accuracy.',
+        overviewImg: 'https://us.v-cdn.net/6038102/uploads/attachments/9813c51797478690da583b47f053af84/5_mixing.gif', // Particle mixing - dusty flow
+        outcomes: ['Convergence proof for stochastic PINN', 'Under review at Advanced Theory & Simulations'],
+        gifs: [
+            { url: 'https://i.imgur.com/b37Gkn7.gif', desc: 'SPH Particle Simulation in Flow' },
+            { url: 'https://csdl-images.ieeecomputer.org/trans/ta/2024/03/figures/baldi3-3352424.gif', desc: 'Biofeedback Balloon for Thermal Interaction' },
+            { url: 'https://i.redd.it/l5lai2vumvp41.gif', desc: 'Cylinder Vortex Comparison in Dusty Flow' }
+        ]
+    },
+    'inclined-cylinder': {
+        title: 'Physics-Informed Neural Network for Stochastic Realization of Mixed Convection Flow',
+        abstract: 'This paper introduces a sound stochastic physics-informed neural network (S-PINN) model for predicting mixed convection flow and heat transfer of Casson fluid over an inclined cylinder when it experiences magnetic and radiative forces. The governing momentum and energy equations are derived under the boundary layer assumption. These uncertain inputs are modeled by the use of statistically independent random variables, which means that the flow and thermal fields can be expressed as random distributions, not random numbers. The training of a deep neural architecture is based on a composite loss, that satisfies physical laws, boundary conditions, and stochastic sampling. By using standard Monte-Carlo CFD simulations, the trained S-PINN can predict flow outputs i.e. mean velocity, temperature fields, uncertainty bands and probability density functions. Findings indicate that the developed scheme accurately describes the uncertainty quantification accurately. In general, S-PINN represents an effective, mesh-free, and physics-based surrogate model for uncertainty-quantified analysis.',
+        methodology: 'The purpose of this work is to create, train, and assess a stochastic physics-informed neural network (S-PINN) that can be used to predict the hydrodynamic and thermal fields of Casson fluid flow around an inclined curved cylinder. The framework proposed clearly explains the uncertainties due to non-Newtonian rheology, strength of the magnetic field, inclination effects, and radiative heat transfer. It measures the effect of such factors on the important outputs, such as velocity, temperature, wall shear stress, and heat transfer rates. The first goal is to develop a mesh-free, efficient computationally, physically consistent surrogate model that is statistically reliable as an alternative to classical Monte Carlo simulations.',
+        results: 'The S-PINN was able to capture the behavior of a boundary layer, and the development of the wake, Lorentz damping, and radiative thermal thickening with high fidelity in comparison with reference CFD solutions. The obtained stochastic inputs that were predicted in terms of probability distributions, variance maps, and sensitivity indices indicated that the stochastic inputs have a quantifiable effect on both momentum and heat-transfer properties, the most important of which are the Casson rheology and radiation parameter.',
+        overviewImg: 'https://nilsol.folk.ntnu.no/cases/cylinder/cyl-wv1.gif', // Vortex shedding - inclined cylinder
+        outcomes: ['Mesh-free surrogate for non-Newtonian MHD', 'Quantified parameter impact on drag/Nusselt'],
+        gifs: [
+            { url: 'https://i.redd.it/l5lai2vumvp41.gif', desc: 'Von Karman Street Comparison' },
+            { url: 'https://danmackinlay.name/images/less_risteski_animation_tempering.gif', desc: 'MCMC Tempering for Convergence' },
+            { url: 'https://i0.wp.com/geoenergymath.com/wp-content/uploads/2020/06/32ed2-bore-hole-response-chart-opt.gif?ssl=1', desc: 'Borehole Transient Response' }
+        ]
+    },
+    'cylinder-flow': {
+        title: 'Stochastic Alignment in Heat and Fluid Flow over a Circular Cylinder with Physics Informed Neural Network',
+        abstract: 'Physics-informed neural network schemes emerge as the most powerful computing techniques in many engineering and industrial applications. Physics Informed Neural Networks (PINNs) form a backbone of physics-based simulation of governing flow equations and physical laws. PINN has been demonstrated to be poorly scaled to optimization problems and accuracy disparities. This paper addresses gradient-based optimization of PINN for heat and fluid flow using stochastic uncertainty quantification. Stochastic physics-informed neural networks with polynomial chaos enable accurate computation of uncertainty quantification of aerodynamic forces and heat transfer over a cylindrical domain. Stochastic Physics Informed Neural Network (S-PINN) with uncertainty quantification serves as a fast surrogate model for probabilistic forecasts of fluid flow and heat transfer analysis. The governing flow equations include the incompressible Navier-Stokes and energy equations that are embedded into the neural network loss function with automatic differentiation to predict uncertainty. However, uncertainties in boundary conditions and external forces often make deterministic models inadequate. In this study, stochastic physics-informed neural networks are developed to quantify and predict uncertainty in heat and flow. The probabilistic loss term allows the network to approximate the variance and means of the solution field; however, random perturbations are incorporated into the flow parameters and boundary conditions to stimulate stochastic behavior. The developed stochastic physics-informed neural networks effectively combine data-driven learning with physical laws, providing a robust solution under uncertain conditions. Uncertainties in random changes in velocity and thermal diffusivity are represented by Gaussian and lognormal distributions to represent the propagation of uncertainty. The framework forecasts velocity and temperature fields and measures their levels of confidence. The findings demonstrate the potential of stochastic physics-informed neural networks as an effective and efficient computing tool for quantifying uncertainty in heat and fluid flow.',
+        methodology: 'The main aim of the current investigation is to develop a Stochastic Physics-Informed Neural Network (S-PINN) model that can provide accurate predictions of uncertainty quantification of the unsteady flow and heat transfer of a circular cylinder. The entities of the developed approach are to close the gap between deterministic models and underlying goal of the uncertain predictive frameworks by solving the uncertainty representation through the integration of probabilistic representations into the neural network design. The developed design incorporates both epistemic uncertainty that occur due to model assumption and aleatoric uncertainty which arises from inherent randomness of data. The model can produce trustworthy confidence ranges for the flow and temperature fields in addition to accurate mean predictions by taking into account both kinds of uncertainties.',
+        results: 'The S-PINN is not only able to reproduce benchmark CFD and experimental data with an incredible amount of accuracy. An error is found to be less than 2%, but also presents the underlying physical structures i.e. vortex shedding, development of wake, and temperature variations that naturally arise during training. The convergence analysis showed that the loss and residuals are decreasing steadily and monotonically therefore deterministic and stochastic components of solution came to same equilibrium. The resulting fields of mean and variance give a profound physical understanding of the spread of the random perturbations in the fields of flows and thermal characteristics throughout the domain. The quantification of interpretable uncertainty is a key advantage of the S-PINN. Overall, the developed approach has paved the way for physics-conscious neural computing that can accurately understand intricate, unpredictable flow and heat interactions.',
+        overviewImg: 'https://innovationspace.ansys.com/courses/wp-content/uploads/sites/5/2020/04/vorticity.gif', // Vorticity evolution - circular cylinder
+        outcomes: ['Efficient surrogate for probabilistic forecasts', 'Validated with CFD'],
+        gifs: [
+            { url: 'https://nilsol.folk.ntnu.no/cases/cylinder/cyl-vv1.gif', desc: 'Vortex Shedding in Cylinder Flow' },
+            { url: 'https://danmackinlay.name/images/less_risteski_animation_tempering.gif', desc: 'Stochastic Tempering Convergence' },
+            { url: 'https://us.v-cdn.net/6038102/uploads/attachments/9813c51797478690da583b47f053af84/4_lawnmower.gif', desc: 'Particle Flow in Mixer' }
+        ]
+    },
+    'hybrid-framework': {
+        title: 'Hybrid Stochastic Deterministic Framework for Uncertainty Propagation in Dynamic Relaxation Systems',
+        abstract: 'The Polynomial Chaos Expansion (PCE) framework and hybrid Monte Carlo (MC) approach is a effective technique to quantify uncertainty particularly in complex systems that are a combination of stochastic and deterministic components. The framework combines efficiency of the Monte Carlo approaches with the polynomial chaos expansion enhances the efficiency of proposed algorithm. Monte Carlo and non-intrusive polynomial chaos expansion is applied to find uncertainty in the considered model with the combinations of Gaussian and Lognormal probability distributions. It has the ability to address the curse of dimensionality as well as facilitate uncertainty propagation in most applications. This paper presents a hybrid stochastic-deterministic method for evaluating uncertainty in dynamic relaxation systems. The suggested scheme is a combination of Monte Carlo simulations and non-intrusive polynomial chaos expansion used to model random variations in system parameters that are subject to Gaussian and Lognormal probability distributions. Analytical relations are developed using ensemble-based statistical analysis and numerical results indicate that there exists a good agreement between the spectral estimates and the Monte Carlo reference solutions. The computational cost significantly reduces with the used of this approach as compared with traditional sampling scheme. The efficacy of the formulation is simplified through the hyperbolic formulation of heart rate variability, focusing on the impact that varying probability distributions have on temporal dynamics.',
+        methodology: 'The main goal of this work is to develop a comprehensive stochastic deterministic framework for studying how uncertainty propagates in dynamic relaxation systems described by coupled differential equations. This investigation is based on the Non-Intrusive Spectral Projection (NISP) method with conventional deterministic models for uncertainty quantification. This integration allows the influence of random parameters to be evaluated accurately without altering the existing governing equations. The specific objectives of the study are outlined as follows: To develop a mathematical model for simplified governing dynamical system to examine combined influences of damping, restorative effects, and periodic excitation under uncertain conditions. Gaussian and Lognormal probability distributions are applied to additive and multiplicative variations in parameters i.e. relaxation time, feedback gain coupling strength and excitation frequency. Monte Carlo simulation is applied with Polynomial Chaos Expansion (PCE) within the NISP framework for efficient propagation of uncertainty and estimation of key statistical moments i.e. mean, variance and skewness.',
+        results: 'The integrated Monte Carlo and PCE methods are a mature and computationally effective scheme to the propagating of uncertainty in complex dynamic systems. The results show that both methods yield nearly identical mean and variance estimates, confirming the consistency of the spectral formulation with the sampling benchmark. However, PCE requires far fewer model evaluations and substantially less computation time, demonstrating its numerical efficiency. The small deviation in higher-order moments indicates that the surrogate accurately reproduces the stochastic behavior of the system while offering a significant reduction in computational effort.',
+        overviewImg: 'https://danmackinlay.name/images/less_risteski_animation_tempering.gif', // Tempering convergence - dynamic relaxation
+        outcomes: ['Reduced cost vs pure MC', 'Sobol sensitivity for parameters', 'Non-Gaussian response characterization'],
+        gifs: [
+            { url: 'https://i.sstatic.net/JzW1wK2C.png', desc: 'Noise Deviation' },
+            { url: 'https://i.ytimg.com/vi/JZGpkn0DxU4/maxresdefault.jpg', desc: 'Damped Oscillator Plot' },
+            { url: 'https://i.ytimg.com/vi/K1Jz3MeIi_c/maxresdefault.jpg', desc: 'Sobol Energy Harvester' }
+        ]
+    },
+    'bioheat-pce': {
+        title: 'Non-Intrusive Polynomial Chaos Expansion for Stochastic Simulation of Bioheat Equation',
+        abstract: 'Accurate estimation of temperature distribution in living tissues is essential for thermal therapies and medical planning. A key source of variability arises from blood perfusion, which is never constant and strongly influences heat transfer. In this work, the one-dimensional steady Penne’s bioheat equation is reformulated by treating blood perfusion as a random variable. Both Gaussian and Lognormal distributions are considered to reflect symmetric fluctuations and strictly positive physiological behavior. The deterministic model serves as a reference, while stochastic behavior is quantified through Monte Carlo simulations and a Polynomial Chaos Expansion constructed using non-intrusive spectral projection. The proposed framework allows direct evaluation of statistical indicators, including mean, variance, skewness, and kurtosis of the tissue temperature. Results show that Gaussian inputs reproduce balanced variability, whereas Lognormal inputs introduce skewed and heavy-tailed outcomes, highlighting the need to enforce positivity in perfusion. The approach demonstrates high efficiency and offers a reliable path for incorporating uncertainty into thermal modeling, supporting the design of safer and more predictable biomedical heating strategies.',
+        methodology: 'Stochastic modeling provides a means to overcome this limitation by introducing randomness into perfusion and related parameters. Among different uncertainty quantification techniques, Monte Carlo simulation is the most straightforward but requires extensive sampling and high computational cost. More efficient alternatives, such as Polynomial Chaos Expansion (PCE), allow random inputs to be expressed in terms of orthogonal polynomial bases. This approach enables the propagation of uncertainty through deterministic models without modifying the governing equations and provides direct access to statistical measures such as mean, variance, skewness, and kurtosis of the solution. In this study, blood perfusion is represented as a random variable described by Gaussian and Lognormal distributions. The Gaussian distribution is suitable for symmetric variability around a mean value, whereas the Lognormal distribution enforces positivity, reflecting a more physiologically consistent description. By combining deterministic solutions of the Pennes equation with stochastic methods, this work develops a systematic framework to study how perfusion uncertainty affects temperature distribution in tissue.',
+        results: 'The results show that both methods yield nearly identical mean and variance estimates, confirming the consistency of the spectral formulation with the sampling benchmark. However, PCE requires far fewer model evaluations and substantially less computation time, demonstrating its numerical efficiency. The small deviation in higher-order moments indicates that the surrogate accurately reproduces the stochastic behavior of the system while offering a significant reduction in computational effort. Gaussian inputs lead to symmetric variability around the mean, whereas Lognormal inputs introduce skewness and heavy tails, resulting in a greater likelihood of lower tissue temperatures. At low perfusion levels, deterministic predictions remain close to stochastic results, but as perfusion increases, variability becomes more significant and widens the range of possible outcomes.',
+        overviewImg: 'https://global.discourse-cdn.com/nvidia/original/4X/2/d/2/2d284e193c2561d0e04fe7ecb64966c8c90858a6.gif', // Bioheat temperature distribution GIF
+        outcomes: ['Efficient PCE vs MC for bioheat UQ', 'Gaussian/Lognormal perfusion distributions', 'Skew/kurtosis for tissue temperature'],
+        gifs: [
+            { url: 'https://techblog.foobot.io/assets/pinn/fdm_solution.gif', desc: 'Finite Difference Method Heat Equation Solution' },
+            { url: 'https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fsj.ijir.3901628/MediaObjects/41443_2008_Article_BF3901628_Fig2_HTML.jpg', desc: 'Temperature Distribution in Tissue' },
+            { url: 'https://miro.medium.com/v2/resize:fit:1400/1*SGf-Cprc7MGTi5A9cHYKtg.gif', desc: 'Heat Equation Rod Temperature Evolution' }
+        ]
+    },
+    'vertical-sheet': {
+        title: 'Adam-Optimizer Based Deep Learning Analysis of Heat and Fluid Flow Over a Vertical Sheet',
+        abstract: 'Physics-informed neural networks (PINNs) provide a robust framework for solving partial differential equations (PDEs) in fluid dynamics and heat transfer. These networks integrate conservation laws including continuity, momentum and energy equations into the loss function using automatic differentiation. This approach ensures physical consistency without requiring extensive mesh discretization. This study employs supervised PINNs enhanced by numerical solution data and optimized with the Adam algorithm with learning rates range from 0.001 to 0.0001. The focus is on viscous incompressible boundary layer flow over a vertical stretching sheet under mixed convection conditions. Thermal transport modeling incorporates Joule heating from Lorentz forces in conducting fluids and viscous dissipation effects. The non-similarity transformations are employed to transform the governing equations and treat them as system of ODEs using local non-similarity method. Nondimensionalized equations are solved concurrently using PINNs. The resulting velocity and temperature profiles show mean absolute errors comparable to benchmark results from MATLAB’s bvp4c solver. Graphical parametric analyses indicate that increasing the mixed convection parameter enhances velocity profile. Joule heating significantly raises peak temperatures under magnetic fields while viscous dissipation dominates in low-conductivity regimes. These findings are relevant to engineering applications such as thermal regulation in polymer extrusion, MHD-enhanced cooling for microelectronics and photovoltaic panels, heat dissipation in fusion reactor blankets and electromagnetic pumps for liquid metals and convective optimization in solar collectors and hybrid vehicle radiators. Mixed convection and dissipation effects critically impact efficiency and material longevity in these systems.',
+        methodology: 'The study employs supervised PINNs enhanced by numerical solution data and optimized with the Adam algorithm. Non-similarity transformations convert PDEs to ODEs using the local non-similarity method. Nondimensionalized equations are solved using PINNs, with training incorporating physics-based residuals and boundary conditions.',
+        results: 'Velocity and temperature profiles match benchmark results from bvp4c solver. Increasing mixed convection parameter enhances velocity. Joule heating raises temperatures under magnetic fields; viscous dissipation dominates in low-conductivity regimes.',
+        overviewImg: 'https://pubs.rsc.org/image/article/2023/NA/d3na00572k/d3na00572k-f7_hi-res.gif',
+        outcomes: ['Robust PINN framework for PDE solving', 'Enhanced velocity with mixed convection', 'Applications in thermal regulation and cooling'],
+        gifs: [
+            { url: 'https://i.vimeocdn.com/video/1007134781-96b7fb77f390576e45158d2e8d120482823f21fdf09965c79dfb4c32108d9a60-d?f=webp', desc: 'Fluid flow over vertical sheet animation' },
+            { url: 'https://moosmosis.wordpress.com/wp-content/uploads/2023/01/heart-blood-flow-pathway-gif-moosmosis-organization.gif', desc: 'Boundary layer development' },
+            { url: 'https://i.ytimg.com/vi/j8rIAxeiHnk/maxresdefault.jpg', desc: 'Heat transfer visualization' }
+        ]
+    },
+    'eyring-powell-wedges': {
+        title: 'Deep Learning Based Stability Analysis of Chemically Reacting Eyring Powell Flows over Shrinking Wedges',
+        abstract: 'The main goal of the research is to present innovative artificial intelligence techniques based on deep learning simulation algorithms. The deep learning simulation algorithm using the Levenberg-Marquardt Scheme with Back Propagation Neural Networks (LMS-BPNN) is addressed to investigate the chemically reacting flow of non-Newtonian fluid. An efficient similarity variable is applied to change Partial Differential Equations (PDEs) of a considered flow problem into dimensionless Ordinary Differential Equations (ODEs). An error is found to be   with function fit for scenarios 1-5, while performance in terms of mean squared error is found to be . It is seen that flow response output i.e. ), and  meet boundary requirements for different scenarios 1-5 with the deep learning-based technique LMS-BPNN. The dual solution is evaluated for flow response output i.e. ,  and  for different parameters with the proposed LMS-BPNN. The dual nature of  is calculated for three cases of scenario 1, and the critical value is found to be , , and . The dual solution of  is calculated for various values of chemical reaction parameters () is examined and it is found that the critical value remains the same, . The perturbation scheme is applied to the boundary layer problem to obtain the eigenvalues problem. The unsteady solution  converges to steady solution  for  when .  However, an unsteady solution  diverges to a steady solution  for  when . It is found that the boundary layer thickness for the second (lower branch) solution is higher than the first (upper branch) solution.  This investigation is the evidence that the first (upper branch) solution is stable and reliable.',
+        methodology: 'The Levenberg-Marquardt Scheme with Back Propagation Neural Networks (LMS-BPNN) is used. Similarity variables transform PDEs to ODEs. Dual solutions and stability analysis are performed using perturbation schemes.',
+        results: 'Dual solutions identified with critical values. Upper branch solution is stable. Boundary layer thickness higher for lower branch.',
+        overviewImg: 'https://tikz.net/files/fluid_dynamics_bernouilli.gif',
+        outcomes: ['Innovative AI for stability analysis', 'Dual solutions and critical values', 'Stable upper branch solution'],
+        gifs: [
+            { url: 'https://blogs.egu.eu/divisions/gd/files/2023/09/Hop67km.gif10Myr5Mb.gif', desc: 'Non-Newtonian flow over wedge' },
+            { url: 'https://docs.mstarcfd.com/_images/scalar-coupling.gif', desc: 'Chemical reaction effects' },
+            { url: 'https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41598-021-02756-4/MediaObjects/41598_2021_2756_Fig1_HTML.png', desc: 'Stability visualization' }
+        ]
+    },
+    'regular-stenotic-artery': {
+        title: 'Discovery of Nonlinear Coupled Partial Differential Equation of Blood Flow Through a Regular Stenotic Artery: Physics Informed Neural Network with Sparse Identification of Nonlinear Dynamics',
+        abstract: 'Physics informed neural network and data science is an important tool to discover the hidden physics of the complex flow problem. The use of data to analyze and discover the governing physical laws containing partial differential equations for the improvement of scientific computing, modeling and simulation. Physics-Informed Neural Networks (PINNs) with ADAM optimizer is an efficient and robust algorithm for the computation of fluid dynamics and engineering problems. PINN embed governing laws i.e. partial differential equations of blood flow dynamics into the training process.  In this investigation, the authors used PINN with Sparse Regression to predict the solution of nonlinear coupled PDEs addressing blood flow through a regular stenotic artery. Considered pulsatile blood flow through an axisymmetric artery as test problem with a regular stenosis modelling as a Sutterby (shear-thinning) fluid in cylindrical coordinates. To identify the flow dominant terms in the noisy data, candidates’ functions are defined.',
+        methodology: 'PINN with Sparse Regression (PINN-SR) is used. Candidate functions, automatic differentiation, and SINDy identify dominant terms.',
+        results: 'Contour plots of velocity and temperature. Findings applicable to atherosclerotic disease progression and biomedical devices.',
+        overviewImg: 'picture2.jpg',
+        outcomes: ['PDE discovery for blood flow', 'Applicable to vascular diseases', 'Improved heat-based therapies'],
+        gifs: [
+            { url: 'https://moosmosis.wordpress.com/wp-content/uploads/2023/01/heart-blood-flow-pathway-gif-moosmosis-organization.gif', desc: 'Blood flow in stenotic artery' },
+            { url: 'https://i.vimeocdn.com/video/1007134781-96b7fb77f390576e45158d2e8d120482823f21fdf09965c79dfb4c32108d9a60-d?f=webp', desc: 'Stenosis visualization' },
+            { url: 'https://i.ytimg.com/vi/j8rIAxeiHnk/maxresdefault.jpg', desc: 'Flow patterns in artery' }
+        ]
+    },
+    'reiner-philippoff-curved': {
+        title: 'Intelligent Systems Exegesis of Thermodynamic Typology of Ethylene Glycol-Based Reiner-Philippoff Hybrid Nanofluid on a Curved Stretching Surface',
+        abstract: 'Hybrid nanofluids have improved thermal characteristics, they are being investigated as phase change materials. Innovative phase change materials containing nanoparticles in paraffin wax have been developed by researchers, improving thermal energy storage capacities, especially for solar energy applications. These nanofluids effectively dissipate heat and sustain lower temperatures, sustaining lower temperatures, making them perfect for computer and vehicle cooling systems. The effectiveness of cooling towers and heat exchangers may be improved by greatly increasing heat transfer rates in industrial processes such as metallurgy and chemical manufacture. It is crucial in industrial applications, such as designing hydraulic structures, optimizing pipeline systems, and improving energy efficiency. Recently, nanotechnology has led to the development of nanofluids, which have enhanced thermal conductivity and are used in fields like electronics cooling and drug delivery systems. The use of Artificial Intelligence (AI) and Machine Learning (ML) has revolutionized the analysis of complex fluid mechanics challenges. These technologies enable researchers to process large datasets from experimental and computational studies, enabling more accurate predictions and optimizations. ML, in particular, helps identify hidden patterns in data that conventional analytical approaches may overlook. A case study using ML in fluid mechanics involves the analysis of non-similar boundary layer flow of Reiner-Philippoff (RP) hybrid nanofluid over a curved surface. The study uses Levenberg-Marquardt scheme with Backpropagation Neural Network (LMS-BPNN) to approximate solutions to complex flow problems. The study provides key insights into the effects of hybrid nanoparticles on both the momentum boundary layer (MBL) and thermal boundary layer (TBL). The addition of hybrid nanoparticles enhances the temperature distribution, increasing TBL thickness. An error analysis comparing the ML model\'s predictions to numerical solutions confirms the accuracy and effectiveness of the proposed machine learning method.',
+        methodology: 'Levenberg-Marquardt scheme with Backpropagation Neural Network (LMS-BPNN) for non-similar boundary layer flow.',
+        results: 'Hybrid nanoparticles enhance temperature distribution and TBL thickness. Error analysis confirms accuracy.',
+        overviewImg: 'nan01.jpg',
+        outcomes: ['Enhanced thermal characteristics', 'Improved energy storage', 'Accurate ML predictions'],
+        gifs: [
+            { url: 'nan02.png', desc: 'Nanofluid flow over curved surface' },
+            { url: 'nan03.jpg', desc: 'Thermal boundary layer' },
+            { url: 'nan04.jpg', desc: 'Flow enhancement visualization' }
+        ]
+    },
+    'irregular-stenosis': {
+        title: 'Sparse Identification Alignment in Physics-Informed Machine Learning: An Adam Optimization Perspective for Nonlinear Coupled Blood Flow through Irregular Symmetric Stenosis',
+        abstract: 'The integration of data that captures the underlying physical phenomena governing partial differential equations in complex systems subsequently enhances scientific research, engineering problems and mathematical modelling. Physics-Informed Neural Networks (PINNs) have emerged as a powerful computational tool in fluid dynamics and engineering applications due to their ability to embed physical laws directly into the neural network training process. The physics-driven learning approach ensures improved accuracy, robustness, and physical consistency in predicting complex flow and transport phenomena. This work aims to address the challenges posed by the nonlinear coupled partial differential equations when solved with PINNs. This study expands the applications of Physics Informed Neural Networks with Sparse Regression (PINNs-SR) for predicting fundamental mechanisms governing Partial Differential Equations (PDEs) in a coupled blood flow system through a regular stenotic artery. To ensure the performance and accuracy of the proposed scheme, visual representations of numerical results are presented. Contour plots of velocity and temperature show flow patterns and heat transfer rate. Findings from this research can be directly used to determine the progression of atherosclerotic disease, diagnose vascular diseases using thermal imaging, improve heat-based therapies, and develop biomedical devices such as stents and grafts. Cardiovascular diseases, which are responsible for a large proportion of global mortality, are closely linked to blood flow dynamics. In recent years, significant advances in mathematical modeling and computational hemodynamics simulations have enhanced our understanding of the mechanisms underlying these diseases and led to more effective treatment strategies. Atherosclerosis, the most widespread arterial condition, involves the buildup of fatty plaques within the arterial walls, causing the lumen to narrow, a condition known as stenosis. This narrowing disrupts normal blood flow, thereby restricting the supply of oxygen and nutrients to tissues and resulting in ischemia. In the coronary arteries, this can lead to myocardial infarction, while in the brain, it may cause strokes.',
+        methodology: 'Physics Informed Neural Network with Sparse Regression (PINN-SR) using Adam optimization. Sparse identification of nonlinear dynamics (SINDy) for PDE discovery.',
+        results: 'Discovery of PDEs, convergence plots. Applicable to irregular stenosis blood flow.',
+        overviewImg: 'khan1.jpg',
+        outcomes: ['PDE discovery for complex flows', 'Enhanced accuracy in predictions', 'Biomedical applications'],
+        gifs: [
+            { url: 'khan2.jpg', desc: 'Blood flow in irregular stenosis' },
+            { url: 'https://i.vimeocdn.com/video/723484311-ee1b43fd87e88e9421ea97d6d6ce456e2c64e9afa06b50cf2a6bfacbae8fcd79-d?f=webp', desc: 'Stenosis flow patterns' },
+            { url: 'https://medisimaging.com/wp-content/uploads/2022/05/beating-heart-reduced2-1.gif', desc: 'Vascular dynamics visualization' }
+        ]
+    }
+};
+window.openResearchModal = function(key) {
+    console.log('Opening modal for:', key);
+    const p = papers[key];
+    if (!p) {
+        console.error('Paper not found:', key);
+        return;
+    }
+    
+    let gifsHtml = '<h2>Key Visualizations & Simulations</h2><p>These visualizations demonstrate core concepts from the research.</p><div class="animations-gallery">';
+    p.gifs.forEach(g => {
+        gifsHtml += `
+            <div class="animation-item" onclick="event.stopPropagation(); showImagePopup('${g.url}')">
+                <img src="${g.url}" alt="${g.desc}">
+                <h4>${g.desc}</h4>
+                <p>Click to enlarge</p>
+            </div>
+        `;
+    });
+    gifsHtml += '</div>';
+    
+    // Check if this is an under-review paper (not paper1-6)
+    const isUnderReview = !key.startsWith('paper');
+    
+    // Only show overview visualization for under-review papers
+    let overviewHtml = '';
+    if (isUnderReview) {
+        overviewHtml = `
+            <h2>Paper Overview Visualization</h2>
+            <div style="text-align:center; margin:2rem 0;">
+                <img src="${p.overviewImg}" alt="Paper Overview" style="max-width:80%; border-radius:20px; border:2px solid #ffaa33; cursor:pointer;" onclick="showImagePopup('${p.overviewImg}')">
+                <p>Click to enlarge — this represents the overall concept/figure of the paper.</p>
+            </div>
+        `;
+    }
+    
+    modalBody.innerHTML = `
+        <div class="modal-article">
+            <h1>${p.title}</h1>
+            <h2>Abstract</h2>
+            <p>${p.abstract}</p>
+            <h2>Methodology</h2>
+            <p>${p.methodology}</p>
+            <h2>Results & Discussion</h2>
+            <p>${p.results}</p>
+            ${overviewHtml}
+            <h2>Key Outcomes</h2>
+            <ul>${p.outcomes.map(o => `<li>${o}</li>`).join('')}</ul>
+            ${gifsHtml}
+            <p><i class="fas fa-file-pdf"></i> Full paper available on Google Scholar or by email request.</p>
+        </div>
+    `;
+    
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    
+    if (window.MathJax) {
+        MathJax.typesetPromise?.();
+    }
+};
+        window.closeModal = function() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        };
+
+        window.onclick = function(e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        };
+
+        window.showImagePopup = function(src) {
+            popupImg.src = src;
+            imagePopup.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeImagePopup = function() {
+            imagePopup.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        };
+
+        // Prevent event bubbling for links inside cards
+        document.querySelectorAll('.paper-links a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Only trigger if clicking directly on card or non-link elements
+                if (!e.target.closest('a')) {
+                    // The onclick is already set in HTML, so we don't need to do anything here
+                }
+            });
+        });
+    </script>
+</body>
+</html>
